@@ -1,10 +1,10 @@
+
 package com.insurance.claim.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 @Entity
 @Table(name = "claims")
@@ -14,24 +14,35 @@ public class Claim {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(unique = true, nullable = false)
+    @NotBlank(message = "Claim number is required")
     private String claimNumber;
+
+    @Column(nullable = false)
+    @NotBlank(message = "Policy number is required")
     private String policyNumber;
+
+    @Column(nullable = false)
+    @NotBlank(message = "Claimant name is required")
     private String claimantName;
+
+    @Column(nullable = false)
+    @NotNull(message = "Claim amount is required")
+    @Positive(message = "Claim amount must be greater than zero")
     private Double claimAmount;
+
     private String description;
+
+    @Column(nullable = false)
+    @NotBlank(message = "Claim status is required")
     private String status;
 
     public Claim() {
     }
 
-    public Claim(
-            String claimNumber,
-            String policyNumber,
-            String claimantName,
-            Double claimAmount,
-            String description,
-            String status) {
-
+    public Claim(String claimNumber, String policyNumber,
+                 String claimantName, Double claimAmount,
+                 String description, String status) {
         this.claimNumber = claimNumber;
         this.policyNumber = policyNumber;
         this.claimantName = claimantName;

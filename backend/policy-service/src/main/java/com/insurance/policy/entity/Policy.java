@@ -1,10 +1,10 @@
+
 package com.insurance.policy.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 @Entity
 @Table(name = "policies")
@@ -14,22 +14,33 @@ public class Policy {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(unique = true, nullable = false)
+    @NotBlank(message = "Policy number is required")
     private String policyNumber;
+
+    @Column(nullable = false)
+    @NotBlank(message = "Policy holder name is required")
     private String policyHolderName;
+
+    @Column(nullable = false)
+    @NotBlank(message = "Policy type is required")
     private String policyType;
+
+    @Column(nullable = false)
+    @NotNull(message = "Coverage amount is required")
+    @Positive(message = "Coverage amount must be positive")
     private Double coverageAmount;
+
+    @Column(nullable = false)
+    @NotBlank(message = "Policy status is required")
     private String status;
 
     public Policy() {
     }
 
-    public Policy(
-            String policyNumber,
-            String policyHolderName,
-            String policyType,
-            Double coverageAmount,
-            String status) {
-
+    public Policy(String policyNumber, String policyHolderName,
+                  String policyType, Double coverageAmount,
+                  String status) {
         this.policyNumber = policyNumber;
         this.policyHolderName = policyHolderName;
         this.policyType = policyType;

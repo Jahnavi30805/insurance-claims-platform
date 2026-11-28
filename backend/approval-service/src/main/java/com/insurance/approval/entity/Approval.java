@@ -1,10 +1,8 @@
+
 package com.insurance.approval.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table(name = "approvals")
@@ -14,20 +12,25 @@ public class Approval {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(unique = true, nullable = false)
+    @NotBlank(message = "Claim number is required")
     private String claimNumber;
+
+    @Column(nullable = false)
+    @NotBlank(message = "Policy number is required")
     private String policyNumber;
+
+    @Column(nullable = false)
+    @NotBlank(message = "Decision is required")
     private String decision;
+
     private String remarks;
 
     public Approval() {
     }
 
-    public Approval(
-            String claimNumber,
-            String policyNumber,
-            String decision,
-            String remarks) {
-
+    public Approval(String claimNumber, String policyNumber,
+                    String decision, String remarks) {
         this.claimNumber = claimNumber;
         this.policyNumber = policyNumber;
         this.decision = decision;
