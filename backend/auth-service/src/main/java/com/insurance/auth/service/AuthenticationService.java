@@ -50,7 +50,7 @@ public class AuthenticationService {
                 name,
                 email,
                 passwordEncoder.encode(password),
-                role
+                "USER"
         );
 
         return userRepository.save(user);
