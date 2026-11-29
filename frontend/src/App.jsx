@@ -1,185 +1,49 @@
-import { useState } from "react";
-import axios from "axios";
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { AuthProvider } from "./context/AuthContext.jsx";
+import useAuth from "./hooks/useAuth.js";
+import Dashboard from "./pages/dashboard/Dashboard.jsx";
+import Login from "./pages/auth/Login.jsx";
+import DashboardLayout from "./components/layout/DashboardLayout.jsx";
+import WorkspacePage from "./pages/WorkspacePage.jsx";
 
-function App() {
-  const [isSignup, setIsSignup] = useState(false);
-
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [role, setRole] = useState("POLICYHOLDER");
-
-  const [message, setMessage] = useState("");
-
-  const handleLogin = async () => {
-    try {
-      const response = await axios.post(
-        "http://localhost:8080/api/auth/login",
-        {
-          email: email,
-          password: password
-        }
-      );
-
-      localStorage.setItem("token", response.data);
-
-      setMessage("Login successful!");
-    } catch (error) {
-      console.error(error);
-
-      if (error.response) {
-        setMessage(
-          "Login failed: " +
-          error.response.status +
-          " " +
-          error.response.statusText
-        );
-      } else {
-        setMessage("Login failed: Cannot connect to server");
-      }
-    }
-  };
-
-  const handleSignup = async () => {
-    try {
-      await axios.post(
-        "http://localhost:8080/api/auth/register",
-        {
-          name: name,
-          email: email,
-          password: password,
-          role: role
-        }
-      );
-
-      setMessage("Registration successful! You can now login.");
-
-      setIsSignup(false);
-      setName("");
-      setEmail("");
-      setPassword("");
-    } catch (error) {
-      console.error(error);
-
-      if (error.response) {
-        setMessage(
-          "Registration failed: " +
-          error.response.status +
-          " " +
-          error.response.statusText
-        );
-      } else {
-        setMessage("Registration failed: Cannot connect to server");
-      }
-    }
-  };
+function ProtectedRoutes() {
+  const { token, user } = useAuth();
 
   return (
-    <div>
-      <h1>Insurance Claims Platform</h1>
-
-      {isSignup ? (
-        <>
-          <h2>Sign Up</h2>
-
-          <input
-            type="text"
-            placeholder="Name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
+    <Routes>
+      <Route
+        path="/login"
+        element={token ? <Navigate to="/dashboard" replace /> : <Login />}
+      />
+      <Route element={token ? <Outlet /> : <Navigate to="/login" replace />}>
+        <Route element={<DashboardLayout />}>
+          <Route index element={<Navigate to="/dashboard" replace />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/policies" element={<WorkspacePage section="Policies" />} />
+          <Route path="/claims" element={<WorkspacePage section="Claims" />} />
+          <Route path="/approvals" element={<WorkspacePage section="Approvals" />} />
+          <Route
+            path="/users"
+            element={
+              user?.role?.toUpperCase() === "ADMIN"
+                ? <WorkspacePage section="Users" />
+                : <Navigate to="/dashboard" replace />
+            }
           />
+        </Route>
+      </Route>
+      <Route path="*" element={<Navigate to={token ? "/dashboard" : "/login"} replace />} />
+    </Routes>
+  );
+}
 
-          <br />
-          <br />
-
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-
-          <br />
-          <br />
-
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-
-          <br />
-          <br />
-
-          <select
-            value={role}
-            onChange={(e) => setRole(e.target.value)}
-          >
-            <option value="POLICYHOLDER">Policyholder</option>
-            <option value="ADJUSTER">Adjuster</option>
-            <option value="ADMIN">Admin</option>
-          </select>
-
-          <br />
-          <br />
-
-          <button onClick={handleSignup}>
-            Sign Up
-          </button>
-
-          <p>
-            Already have an account?{" "}
-            <button onClick={() => {
-              setIsSignup(false);
-              setMessage("");
-            }}>
-              Login
-            </button>
-          </p>
-        </>
-      ) : (
-        <>
-          <h2>Login</h2>
-
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-
-          <br />
-          <br />
-
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-
-          <br />
-          <br />
-
-          <button onClick={handleLogin}>
-            Login
-          </button>
-
-          <p>
-            Don't have an account?{" "}
-            <button onClick={() => {
-              setIsSignup(true);
-              setMessage("");
-            }}>
-              Sign Up
-            </button>
-          </p>
-        </>
-      )}
-
-      <p>{message}</p>
-    </div>
+function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <ProtectedRoutes />
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
 

@@ -46,11 +46,14 @@ public class AuthenticationService {
             );
         }
 
+        String assignedRole = "POLICYHOLDER".equalsIgnoreCase(
+                role == null ? "" : role.trim()) ? "POLICYHOLDER" : "USER";
+
         User user = new User(
                 name,
                 email,
                 passwordEncoder.encode(password),
-                "USER"
+                assignedRole
         );
 
         return userRepository.save(user);
@@ -84,6 +87,11 @@ public class AuthenticationService {
     @Transactional(readOnly = true)
     public Optional<User> getUserById(Long id) {
         return userRepository.findById(id);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<User> getUserByEmail(String email) {
+        return userRepository.findByEmail(email);
     }
 
     // Update User

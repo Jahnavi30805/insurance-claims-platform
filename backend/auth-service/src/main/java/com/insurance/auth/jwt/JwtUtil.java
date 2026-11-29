@@ -1,6 +1,9 @@
 package com.insurance.auth.jwt;
 
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.Jws;
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -35,7 +38,7 @@ public class JwtUtil {
                 .claim("role", role)
                 .issuedAt(now)
                 .expiration(new Date(now.getTime() + expiration))
-                .signWith(secretKey)
+                .signWith(secretKey, Jwts.SIG.HS256)
                 .compact();
     }
     
@@ -62,14 +65,20 @@ public class JwtUtil {
     public boolean validateToken(String token) {
 
         try {
-            Jwts.parser()
+            Jws<Claims> signedClaims = Jwts.parser()
                     .verifyWith(secretKey)
                     .build()
                     .parseSignedClaims(token);
 
-            return true;
+            Claims claims = signedClaims.getPayload();
+            String role = claims.get("role", String.class);
+            return "HS256".equals(signedClaims.getHeader().getAlgorithm())
+                    && claims.getExpiration() != null
+                    && claims.getExpiration().after(new Date())
+                    && role != null
+                    && !role.isBlank();
 
-        } catch (Exception e) {
+        } catch (JwtException | IllegalArgumentException e) {
             return false;
         }
     }

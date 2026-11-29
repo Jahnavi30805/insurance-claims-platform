@@ -65,6 +65,40 @@ class AuthenticationServiceTest {
     }
 
     @Test
+    void policyholderRegistrationKeepsPolicyholderRole() {
+        when(userRepository.existsByEmail("policyholder@gmail.com"))
+                .thenReturn(false);
+        when(userRepository.save(any(User.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        User user = authenticationService.registerUser(
+                "Policyholder",
+                "policyholder@gmail.com",
+                "Test@123",
+                " policyholder "
+        );
+
+        assertEquals("POLICYHOLDER", user.getRole());
+    }
+
+    @Test
+    void publicRegistrationCannotAssignPrivilegedRoles() {
+        when(userRepository.existsByEmail("admin@gmail.com"))
+                .thenReturn(false);
+        when(userRepository.save(any(User.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        User user = authenticationService.registerUser(
+                "Requested Admin",
+                "admin@gmail.com",
+                "Test@123",
+                "ADMIN"
+        );
+
+        assertEquals("USER", user.getRole());
+    }
+
+    @Test
     void testDuplicateEmailRegistration() {
 
         when(userRepository.existsByEmail("test@gmail.com"))
